@@ -1,0 +1,1169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GymVerse — Level Up Your Fitness</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet">
+<style>
+/* ===================== RESET & ROOT ===================== */
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --font-body:'DM Sans',sans-serif;
+  --font-display:'Syne',sans-serif;
+  --bg:#f7f8fc;--bg2:#ffffff;--bg3:#f1f3f9;--bg4:#e6e9f2;
+  --surface:#ffffff;--surface2:#f4f6fb;
+  --border:#e2e6f0;--border2:#d5daea;
+  --purple:#6c4cff;--purple2:#7c5cff;--purple-dim:#dcd6ff;--purple-glow:rgba(108,76,255,0.08);
+  --blue:#3b82f6;--blue-dim:#dbeafe;--cyan:#06b6d4;
+  --green:#16a34a;--green-dim:#dcfce7;
+  --amber:#f59e0b;--amber-dim:#fef3c7;--red:#ef4444;
+  --text:#1a1a2e;--text2:#5c5c7a;--text3:#8a8aa3;
+}
+html{scroll-behavior:smooth}
+body{font-family:var(--font-body);background:var(--bg);color:var(--text);font-size:14px;line-height:1.6;overflow-x:hidden;min-height:100vh}
+::-webkit-scrollbar{width:5px}
+::-webkit-scrollbar-track{background:#f1f3f9}
+::-webkit-scrollbar-thumb{background:#c7cbe6}
+
+/* ===================== LOGIN OVERLAY ===================== */
+#login-overlay{
+  position:fixed;inset:0;z-index:9999;
+  display:flex;
+  transition:opacity .6s ease, transform .6s ease;
+}
+#login-overlay.fade-out{
+  opacity:0;transform:scale(1.03);pointer-events:none;
+}
+
+/* Left panel — dark branded */
+.lp-left{
+  width:52%;background:#0e0c1a;
+  display:flex;flex-direction:column;justify-content:space-between;
+  padding:48px 52px;position:relative;overflow:hidden;
+}
+.lp-left::before{
+  content:'';position:absolute;inset:0;
+  background:
+    radial-gradient(ellipse at 20% 30%,rgba(108,76,255,.28) 0%,transparent 55%),
+    radial-gradient(ellipse at 80% 80%,rgba(59,130,246,.18) 0%,transparent 50%);
+}
+/* Floating orbs */
+.orb{position:absolute;border-radius:50%;filter:blur(60px);opacity:.5;pointer-events:none}
+.orb1{width:260px;height:260px;background:rgba(108,76,255,.3);top:-80px;right:-60px;animation:drift 8s ease-in-out infinite alternate}
+.orb2{width:180px;height:180px;background:rgba(59,130,246,.25);bottom:60px;left:-40px;animation:drift 10s ease-in-out infinite alternate-reverse}
+.orb3{width:120px;height:120px;background:rgba(6,182,212,.2);bottom:200px;right:60px;animation:drift 12s ease-in-out infinite alternate}
+@keyframes drift{from{transform:translate(0,0)}to{transform:translate(20px,30px)}}
+
+/* Grid texture overlay */
+.lp-left::after{
+  content:'';position:absolute;inset:0;
+  background-image:linear-gradient(rgba(255,255,255,.03) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.03) 1px,transparent 1px);
+  background-size:32px 32px;
+}
+.lp-brand{position:relative;z-index:1}
+.lp-logo{font-family:var(--font-display);font-weight:800;font-size:24px;color:#fff;letter-spacing:-.02em}
+.lp-logo span{color:#a78bfa}
+.lp-tagline{font-size:12px;color:rgba(255,255,255,.4);margin-top:5px;letter-spacing:.04em}
+
+.lp-hero-text{position:relative;z-index:1}
+.lp-eyebrow{
+  display:inline-block;background:rgba(167,139,250,.15);border:1px solid rgba(167,139,250,.3);
+  color:#a78bfa;font-size:10px;font-family:var(--font-display);font-weight:600;
+  padding:4px 12px;border-radius:99px;letter-spacing:.08em;text-transform:uppercase;margin-bottom:16px;
+}
+.lp-title{
+  font-family:var(--font-display);font-size:38px;font-weight:800;color:#fff;
+  letter-spacing:-.04em;line-height:1.05;margin-bottom:16px;
+}
+.lp-title em{
+  font-style:normal;
+  background:linear-gradient(135deg,#a78bfa,#22d3ee);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+}
+.lp-desc{font-size:13px;color:rgba(255,255,255,.5);line-height:1.7;max-width:320px}
+
+/* Stats strip */
+.lp-stats{
+  display:flex;gap:24px;position:relative;z-index:1;
+  border-top:1px solid rgba(255,255,255,.08);padding-top:24px;
+}
+.lp-stat-item{}
+.lp-stat-val{font-family:var(--font-display);font-size:20px;font-weight:800;color:#fff;letter-spacing:-.02em}
+.lp-stat-lbl{font-size:10px;color:rgba(255,255,255,.35);margin-top:2px;letter-spacing:.04em}
+
+/* Floating badge */
+.lp-badge{
+  display:inline-flex;align-items:center;gap:8px;
+  background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);
+  border-radius:12px;padding:12px 16px;margin-bottom:28px;position:relative;z-index:1;
+}
+.lp-badge-dot{width:8px;height:8px;border-radius:50%;background:#22c55e;box-shadow:0 0 8px #22c55e;flex-shrink:0;animation:pulse 2s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:1;box-shadow:0 0 8px #22c55e}50%{opacity:.6;box-shadow:0 0 16px #22c55e}}
+.lp-badge-text{font-size:11px;color:rgba(255,255,255,.6)}
+.lp-badge-text strong{color:#fff;font-weight:600}
+
+/* Right panel — login form */
+.lp-right{
+  flex:1;
+  background:linear-gradient(180deg,#ffffff,#f4f6fb);
+  display:flex;flex-direction:column;justify-content:center;align-items:center;
+  padding:48px;position:relative;
+}
+.lp-right::before{
+  content:'';position:absolute;inset:0;
+  background:
+    radial-gradient(ellipse at 80% 20%,rgba(108,76,255,.05) 0%,transparent 50%),
+    radial-gradient(ellipse at 20% 90%,rgba(59,130,246,.04) 0%,transparent 50%);
+}
+.form-wrap{width:100%;max-width:360px;position:relative;z-index:1}
+
+.form-title{font-family:var(--font-display);font-size:26px;font-weight:800;color:var(--text);letter-spacing:-.03em;margin-bottom:6px}
+.form-sub{font-size:13px;color:var(--text2);margin-bottom:32px}
+
+.demo-hint{
+  display:flex;align-items:center;gap:8px;
+  background:rgba(108,76,255,.06);border:1px solid rgba(108,76,255,.15);
+  border-radius:10px;padding:10px 14px;margin-bottom:24px;
+}
+.demo-hint-icon{font-size:14px}
+.demo-hint-text{font-size:11px;color:var(--purple2);line-height:1.4}
+.demo-hint-text strong{font-weight:600}
+
+.field{margin-bottom:16px}
+.field-label{font-size:11px;font-weight:600;color:var(--text2);margin-bottom:6px;display:block;font-family:var(--font-display);letter-spacing:.04em;text-transform:uppercase}
+.field-input{
+  width:100%;background:var(--bg3);border:1.5px solid var(--border);
+  border-radius:10px;padding:11px 14px;color:var(--text);font-size:13px;
+  font-family:var(--font-body);outline:none;transition:all .2s;
+}
+.field-input:focus{border-color:var(--purple);background:#fff;box-shadow:0 0 0 3px rgba(108,76,255,.1)}
+.field-input-wrap{position:relative}
+.field-suffix{
+  position:absolute;right:12px;top:50%;transform:translateY(-50%);
+  font-size:10px;font-family:var(--font-display);font-weight:600;color:var(--purple2);
+  background:rgba(108,76,255,.1);padding:3px 8px;border-radius:99px;cursor:default;
+}
+
+.forgot{font-size:11px;color:var(--text3);text-align:right;margin-top:4px;cursor:pointer}
+.forgot:hover{color:var(--purple2)}
+
+.btn-login{
+  width:100%;padding:13px 18px;border-radius:12px;
+  background:linear-gradient(135deg,var(--purple) 0%,var(--blue) 100%);
+  color:#fff;font-size:14px;font-weight:700;font-family:var(--font-display);
+  letter-spacing:.02em;cursor:pointer;border:none;transition:all .25s;
+  margin-top:24px;position:relative;overflow:hidden;
+}
+.btn-login:hover{opacity:.9;transform:translateY(-1px);box-shadow:0 8px 24px rgba(108,76,255,.35)}
+.btn-login:active{transform:translateY(0)}
+.btn-login.loading{pointer-events:none}
+.btn-login .btn-text{transition:opacity .2s}
+.btn-login.loading .btn-text{opacity:0}
+.btn-spinner{
+  position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+  opacity:0;transition:opacity .2s;
+}
+.btn-login.loading .btn-spinner{opacity:1}
+.spinner-ring{
+  width:20px;height:20px;border-radius:50%;
+  border:2px solid rgba(255,255,255,.3);
+  border-top-color:#fff;
+  animation:spin .7s linear infinite;
+}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+.divider-row{display:flex;align-items:center;gap:10px;margin:20px 0}
+.divider-line{flex:1;height:1px;background:var(--border)}
+.divider-text{font-size:11px;color:var(--text3)}
+
+.social-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.social-btn{
+  display:flex;align-items:center;justify-content:center;gap:7px;
+  padding:10px;border-radius:10px;background:var(--bg3);
+  border:1px solid var(--border);cursor:pointer;transition:all .18s;
+  font-size:12px;font-weight:500;color:var(--text2);
+}
+.social-btn:hover{background:var(--bg4);border-color:var(--border2);color:var(--text)}
+.social-icon{width:16px;height:16px;border-radius:3px;flex-shrink:0}
+
+.signup-row{text-align:center;margin-top:24px;font-size:12px;color:var(--text3)}
+.signup-row a{color:var(--purple2);font-weight:600;cursor:pointer}
+
+/* Loading screen between login and app */
+#loading-screen{
+  position:fixed;inset:0;z-index:9998;
+  background:linear-gradient(135deg,#f7f8fc,#ffffff);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;
+  opacity:0;pointer-events:none;transition:opacity .4s ease;
+}
+#loading-screen.show{opacity:1;pointer-events:all}
+#loading-screen.hide{opacity:0;pointer-events:none}
+/* .loading-logo{font-family:var(--font-display);font-size:28px;font-weight:800;color:#fff;letter-spacing:-.02em}
+.loading-msg{color:var(--text3);} */
+.loading-logo span{color:#a78bfa}
+.loading-logo{color:var(--text);}
+.loading-msg{
+  font-size:11px;
+  color:var(--text3);
+  font-family:var(--font-display);
+  letter-spacing:.06em;
+}
+.loading-bar-track{width:200px;height:3px;background:rgba(255,255,255,.1);border-radius:99px;overflow:hidden}
+.loading-bar-fill{height:100%;width:0%;background:linear-gradient(90deg,#7c5cff,#22d3ee);border-radius:99px;transition:width .05s linear}
+/* .loading-msg{font-size:11px;color:rgba(255,255,255,.35);font-family:var(--font-display);letter-spacing:.06em} */
+
+/* ===================== APP (hidden until login) ===================== */
+#app-root{opacity:0;transition:opacity .5s ease;pointer-events:none}
+#app-root.visible{opacity:1;pointer-events:all}
+
+/* ===================== APP STYLES ===================== */
+.topbar{
+  position:sticky;top:0;z-index:100;
+  background:rgba(255,255,255,0.9);backdrop-filter:blur(20px);
+  border-bottom:1px solid var(--border);
+  display:flex;align-items:center;height:56px;padding:0 20px;gap:8px;
+}
+.logo{font-family:var(--font-display);font-weight:800;font-size:18px;color:var(--text);letter-spacing:-.02em;margin-right:20px;white-space:nowrap}
+.logo span{color:var(--purple2)}
+.topnav{display:flex;gap:2px;flex:1;overflow-x:auto;scrollbar-width:none}
+.topnav::-webkit-scrollbar{display:none}
+.tn-btn{
+  padding:6px 14px;font-size:12px;font-family:var(--font-body);font-weight:500;
+  border:none;background:transparent;color:var(--text2);cursor:pointer;
+  border-radius:8px;white-space:nowrap;transition:all .2s;letter-spacing:.01em;
+}
+.tn-btn:hover{background:var(--surface);color:var(--text)}
+.tn-btn.active{background:var(--purple-glow);color:var(--purple2);border:1px solid var(--purple-dim)}
+.top-right{display:flex;align-items:center;gap:10px;flex-shrink:0}
+.xp-chip{
+  background:var(--purple-glow);border:1px solid var(--purple-dim);
+  color:var(--purple2);font-size:11px;font-weight:600;font-family:var(--font-display);
+  padding:4px 10px;border-radius:99px;white-space:nowrap;
+}
+.av-btn{
+  width:32px;height:32px;border-radius:50%;
+  background:linear-gradient(135deg,var(--purple),var(--blue));
+  display:flex;align-items:center;justify-content:center;
+  font-family:var(--font-display);font-weight:700;font-size:13px;color:#fff;
+  cursor:pointer;border:2px solid var(--purple-dim);flex-shrink:0;
+}
+.app-layout{display:flex;min-height:calc(100vh - 56px)}
+.sidebar{
+  width:210px;flex-shrink:0;background:var(--bg2);border-right:1px solid var(--border);
+  padding:16px 10px;display:flex;flex-direction:column;gap:2px;
+  position:sticky;top:56px;height:calc(100vh - 56px);overflow-y:auto;
+}
+.sb-section{font-size:10px;font-family:var(--font-display);font-weight:700;color:var(--text3);padding:12px 10px 5px;letter-spacing:.1em;text-transform:uppercase}
+.sb-item{
+  display:flex;align-items:center;gap:9px;padding:8px 10px;border-radius:10px;
+  font-size:13px;color:var(--text2);cursor:pointer;transition:all .18s;position:relative;
+}
+.sb-item:hover{background:var(--surface);color:var(--text)}
+.sb-item.active{background:var(--purple-glow);color:var(--purple2);border:1px solid var(--purple-dim)}
+.sb-icon{width:18px;height:18px;display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0;opacity:.8}
+.sb-badge{margin-left:auto;background:var(--purple);color:#fff;font-size:10px;font-weight:700;padding:1px 6px;border-radius:99px;font-family:var(--font-display)}
+.content{flex:1;overflow-y:auto}
+.screen{display:none;animation:fadeIn .25s ease}
+.screen.active{display:block}
+@keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.pad{padding:24px}
+.page-hd{margin-bottom:20px}
+.page-title{font-family:var(--font-display);font-size:22px;font-weight:700;color:var(--text);letter-spacing:-.02em}
+.page-sub{font-size:12px;color:var(--text2);margin-top:4px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:16px 18px}
+.card-purple{border-color:var(--purple-dim);background:linear-gradient(135deg,rgba(124,92,252,.08),var(--surface))}
+.card-green{border-color:#14532d;background:linear-gradient(135deg,rgba(34,197,94,.06),var(--surface))}
+.card-amber{border-color:#78350f;background:linear-gradient(135deg,rgba(245,158,11,.06),var(--surface))}
+.card-blue{border-color:#1e3a5f;background:linear-gradient(135deg,rgba(59,130,246,.06),var(--surface))}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.grid4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.two-col{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:16px}
+.metric-card{background:var(--bg3);border:1px solid var(--border);border-radius:10px;padding:14px 16px}
+.metric-val{font-family:var(--font-display);font-size:24px;font-weight:700;color:var(--text);letter-spacing:-.02em;line-height:1.1}
+.metric-lbl{font-size:11px;color:var(--text2);margin-top:3px}
+.metric-delta{font-size:11px;margin-top:5px}
+.delta-up{color:var(--green)}
+.delta-dn{color:var(--red)}
+.badge{display:inline-flex;align-items:center;gap:3px;padding:3px 9px;border-radius:99px;font-size:11px;font-weight:600;font-family:var(--font-display);letter-spacing:.01em}
+.badge-purple{background:rgba(124,92,252,.18);color:var(--purple2);border:1px solid var(--purple-dim)}
+.badge-green{background:rgba(34,197,94,.12);color:var(--green);border:1px solid var(--green-dim)}
+.badge-amber{background:rgba(245,158,11,.12);color:var(--amber);border:1px solid var(--amber-dim)}
+.badge-blue{background:rgba(59,130,246,.12);color:#60a5fa;border:1px solid var(--blue-dim)}
+.badge-cyan{background:rgba(34,211,238,.12);color:var(--cyan);border:1px solid rgba(34,211,238,.25)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:9px 18px;border-radius:10px;font-size:13px;font-weight:600;font-family:var(--font-display);letter-spacing:.01em;cursor:pointer;border:none;transition:all .2s}
+.btn-primary{background:linear-gradient(135deg,var(--purple),var(--blue));color:#fff}
+.btn-primary:hover{opacity:.88;transform:translateY(-1px)}
+.btn-secondary{background:var(--surface2);color:var(--text2);border:1px solid var(--border2)}
+.btn-secondary:hover{background:var(--bg4);color:var(--text)}
+.btn-sm{padding:6px 13px;font-size:12px;border-radius:8px}
+.btn-full{width:100%}
+.xp-bar{background:var(--bg4);border-radius:99px;height:6px;overflow:hidden;margin-top:5px}
+.xp-fill{height:100%;border-radius:99px;background:linear-gradient(90deg,var(--purple),var(--blue));transition:width .8s ease}
+.xp-fill-green{background:linear-gradient(90deg,#16a34a,var(--green))}
+.xp-fill-amber{background:linear-gradient(90deg,#d97706,var(--amber))}
+.divider{border:none;border-top:1px solid var(--border);margin:12px 0}
+.tag-row{display:flex;gap:6px;flex-wrap:wrap}
+.row-item{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--border)}
+.row-item:last-child{border-bottom:none}
+.toast{position:fixed;top:70px;right:20px;z-index:9997;background:linear-gradient(135deg,var(--purple),var(--blue));color:#fff;padding:10px 18px;border-radius:12px;font-family:var(--font-display);font-size:13px;font-weight:700;opacity:0;transform:translateY(-10px);transition:all .3s;pointer-events:none;box-shadow:0 8px 32px rgba(124,92,252,.4)}
+.toast.show{opacity:1;transform:none}
+.hero-band{background:linear-gradient(135deg,var(--purple-dim) 0%,rgba(59,130,246,.2) 100%);border:1px solid var(--purple-dim);border-radius:16px;padding:22px 24px;margin-bottom:18px;position:relative;overflow:hidden}
+.hero-band::before{content:'';position:absolute;right:-40px;top:-40px;width:180px;height:180px;border-radius:50%;background:radial-gradient(circle,rgba(124,92,252,.15),transparent 70%)}
+.hero-band::after{content:'';position:absolute;left:30%;bottom:-30px;width:120px;height:120px;border-radius:50%;background:radial-gradient(circle,rgba(59,130,246,.12),transparent 70%)}
+.hero-title{font-family:var(--font-display);font-size:17px;font-weight:700;color:var(--text);letter-spacing:-.01em;margin-bottom:4px;position:relative;z-index:1}
+.hero-sub{font-size:12px;color:var(--text2);margin-bottom:14px;position:relative;z-index:1}
+.hero-actions{display:flex;align-items:center;gap:10px;position:relative;z-index:1}
+#s-dashboard{padding:24px}
+#s-landing{overflow-y:auto}
+.landing-hero{background:linear-gradient(160deg,var(--purple-dim) 0%,rgba(10,10,15,0) 60%),radial-gradient(ellipse at 70% 50%,rgba(59,130,246,.15),transparent 70%);padding:60px 40px 48px;text-align:center;position:relative;overflow:hidden;border-bottom:1px solid var(--border)}
+.landing-hero::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 30% 80%,rgba(124,92,252,.12),transparent 60%)}
+.lh-tag{display:inline-block;background:rgba(124,92,252,.15);border:1px solid var(--purple-dim);color:var(--purple2);font-size:11px;font-family:var(--font-display);font-weight:600;padding:4px 12px;border-radius:99px;letter-spacing:.06em;text-transform:uppercase;margin-bottom:16px}
+.lh-title{font-family:var(--font-display);font-size:42px;font-weight:800;color:var(--text);letter-spacing:-.04em;line-height:1.05;margin-bottom:14px;position:relative;z-index:1}
+.lh-title span{background:linear-gradient(135deg,var(--purple2),var(--cyan));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.lh-sub{font-size:15px;color:var(--text2);max-width:420px;margin:0 auto 24px;line-height:1.6;position:relative;z-index:1}
+.lh-cta{display:flex;justify-content:center;gap:10px;position:relative;z-index:1}
+.lh-stats{display:flex;justify-content:center;gap:32px;padding:20px;border-top:1px solid var(--border);margin-top:0;flex-wrap:wrap}
+.lh-stat{text-align:center}
+.lh-stat-val{font-family:var(--font-display);font-size:22px;font-weight:800;color:var(--text);letter-spacing:-.02em}
+.lh-stat-lbl{font-size:11px;color:var(--text3);margin-top:2px}
+.landing-features{padding:32px 40px}
+.lf-title{font-family:var(--font-display);font-size:16px;font-weight:700;color:var(--text2);text-align:center;margin-bottom:20px;text-transform:uppercase;letter-spacing:.08em}
+.feat-card{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:20px;transition:all .25s;cursor:default}
+.feat-card:hover{border-color:var(--purple-dim);transform:translateY(-3px)}
+.feat-icon{width:42px;height:42px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:20px;margin-bottom:12px}
+.fi-purple{background:rgba(124,92,252,.18)}
+.fi-green{background:rgba(34,197,94,.12)}
+.fi-cyan{background:rgba(34,211,238,.12)}
+.feat-title{font-family:var(--font-display);font-size:14px;font-weight:700;color:var(--text);margin-bottom:6px}
+.feat-desc{font-size:12px;color:var(--text2);line-height:1.6}
+.landing-bottom{padding:24px 40px 40px}
+#s-onboarding{overflow-y:auto;padding:32px}
+.progress-steps{display:flex;align-items:center;gap:8px;max-width:420px;margin:0 auto 32px}
+.prog-step{flex:1;height:4px;border-radius:2px}
+.prog-step.done{background:var(--purple)}
+.prog-step.active{background:linear-gradient(90deg,var(--purple),var(--blue))}
+.prog-step.todo{background:var(--border2)}
+.prog-label{font-size:11px;color:var(--text3);text-align:right;margin-left:8px;white-space:nowrap}
+.onboard-inner{max-width:480px;margin:0 auto}
+.onboard-title{font-family:var(--font-display);font-size:26px;font-weight:800;color:var(--text);letter-spacing:-.03em;margin-bottom:6px}
+.onboard-sub{font-size:13px;color:var(--text2);margin-bottom:24px}
+.goal-card{border:1px solid var(--border2);border-radius:12px;padding:14px 16px;cursor:pointer;transition:all .2s;margin-bottom:10px;display:flex;align-items:center;gap:12px;background:var(--surface)}
+.goal-card:hover{border-color:var(--purple-dim);background:var(--surface2)}
+.goal-card.sel{border-color:var(--purple);background:rgba(124,92,252,.1)}
+.goal-icon{width:40px;height:40px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0}
+.goal-title{font-family:var(--font-display);font-size:13px;font-weight:700;color:var(--text)}
+.goal-desc{font-size:12px;color:var(--text2);margin-top:2px}
+.goal-check{width:22px;height:22px;border-radius:50%;border:1.5px solid var(--border2);margin-left:auto;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:12px;transition:all .2s}
+.goal-card.sel .goal-check{background:var(--purple);border-color:var(--purple);color:#fff}
+#s-workout{padding:24px;overflow-y:auto}
+.active-ex-card{background:linear-gradient(135deg,var(--purple-dim),rgba(59,130,246,.25));border:1px solid var(--purple-dim);border-radius:16px;padding:24px;color:var(--text);margin-bottom:18px;text-align:center;position:relative;overflow:hidden}
+.active-ex-card::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 50% 120%,rgba(124,92,252,.2),transparent 60%)}
+.aec-label{font-size:11px;color:var(--text2);text-transform:uppercase;letter-spacing:.08em;font-family:var(--font-display);position:relative;z-index:1}
+.aec-name{font-family:var(--font-display);font-size:22px;font-weight:800;letter-spacing:-.02em;margin:6px 0 4px;position:relative;z-index:1}
+.aec-meta{font-size:13px;color:var(--text2);margin-bottom:16px;position:relative;z-index:1}
+.timer{font-family:var(--font-display);font-size:48px;font-weight:800;letter-spacing:-.04em;background:linear-gradient(135deg,var(--purple2),var(--cyan));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;position:relative;z-index:1}
+.timer-lbl{font-size:11px;color:var(--text3);margin-top:2px;margin-bottom:16px;position:relative;z-index:1}
+.aec-btns{display:flex;gap:10px;justify-content:center;position:relative;z-index:1}
+.ex-row{display:flex;align-items:center;gap:10px;padding:10px;background:var(--bg3);border-radius:10px;margin-bottom:6px;border:1px solid var(--border);transition:all .2s}
+.ex-row.active-row{border-color:var(--purple);background:rgba(124,92,252,.08)}
+.ex-num{width:28px;height:28px;border-radius:50%;background:var(--surface2);color:var(--text2);font-size:11px;font-weight:700;font-family:var(--font-display);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.ex-num.active-num{background:linear-gradient(135deg,var(--purple),var(--blue));color:#fff}
+.ex-num.done-num{background:var(--green);color:#fff}
+.check-circle{width:24px;height:24px;border-radius:50%;border:1.5px solid var(--border2);margin-left:auto;flex-shrink:0;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:11px;transition:all .2s}
+.check-circle.checked{background:var(--green);border-color:var(--green);color:#fff}
+.check-circle:hover:not(.checked){border-color:var(--purple);background:var(--purple-glow)}
+#s-gamification{padding:24px;overflow-y:auto}
+.level-ring-wrap{display:flex;align-items:center;gap:20px;padding:8px 0}
+.ring-info .ring-level{font-family:var(--font-display);font-size:28px;font-weight:800;color:var(--text);letter-spacing:-.03em;line-height:1}
+.ring-info .ring-title{font-size:12px;color:var(--purple2);font-weight:600;margin-top:2px;margin-bottom:8px}
+.lb-row{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:10px;margin-bottom:3px}
+.lb-row.me-row{background:rgba(124,92,252,.1);border:1px solid var(--purple-dim)}
+.lb-rank{width:22px;font-family:var(--font-display);font-size:12px;font-weight:700;text-align:center;flex-shrink:0}
+.lb-rank.gold{color:var(--amber)}.lb-rank.silver{color:#9090b0}.lb-rank.me-rank{color:var(--purple2)}
+.lb-av{width:30px;height:30px;border-radius:50%;background:linear-gradient(135deg,var(--purple),var(--blue));display:flex;align-items:center;justify-content:center;font-family:var(--font-display);font-size:13px;font-weight:700;color:#fff;flex-shrink:0}
+.reward-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
+.reward-item{display:flex;flex-direction:column;align-items:center;gap:5px;padding:12px 6px;background:var(--bg3);border-radius:12px;border:1px solid var(--border);text-align:center;transition:all .2s}
+.reward-item:hover:not(.locked){border-color:var(--purple-dim);transform:translateY(-2px)}
+.reward-icon-wrap{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:18px}
+.ri-unlocked{background:rgba(245,158,11,.15);border:1px solid var(--amber-dim)}
+.ri-locked{background:var(--surface);border:1px solid var(--border);opacity:.35}
+.reward-lbl{font-size:10px;color:var(--text2);line-height:1.3}
+.streak-row{display:flex;gap:6px}
+.s-dot{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;font-family:var(--font-display)}
+.s-done{background:rgba(124,92,252,.18);color:var(--purple2);border:1px solid var(--purple-dim)}
+.s-today{background:linear-gradient(135deg,var(--purple),var(--blue));color:#fff;box-shadow:0 0 12px rgba(124,92,252,.4)}
+.s-miss{background:var(--bg4);color:var(--text3);border:1px solid var(--border)}
+#s-aicoach{padding:24px}
+.coach-header{display:flex;align-items:center;gap:14px;margin-bottom:20px}
+.coach-av{width:44px;height:44px;border-radius:50%;flex-shrink:0;background:linear-gradient(135deg,var(--purple-dim),rgba(34,211,238,.3));border:2px solid var(--purple-dim);display:flex;align-items:center;justify-content:center;font-size:22px}
+.coach-online{display:flex;align-items:center;gap:5px;font-size:11px;color:var(--green);margin-top:3px}
+.coach-dot{width:6px;height:6px;border-radius:50%;background:var(--green)}
+.chat-area{display:flex;flex-direction:column;gap:10px;padding:14px}
+.bubble{max-width:80%;padding:10px 14px;border-radius:14px;font-size:13px;line-height:1.55}
+.bubble-ai{background:var(--surface2);color:var(--text);border:1px solid var(--border);border-bottom-left-radius:4px;align-self:flex-start}
+.bubble-user{background:linear-gradient(135deg,var(--purple),var(--blue));color:#fff;border-bottom-right-radius:4px;align-self:flex-end}
+.chat-box{border:1px solid var(--border);border-radius:14px;overflow:hidden;background:var(--bg2)}
+.chat-scroll{max-height:280px;overflow-y:auto;display:flex;flex-direction:column}
+.chat-input-row{display:flex;gap:8px;padding:10px 12px;border-top:1px solid var(--border);background:var(--surface)}
+.chat-input{flex:1;background:var(--bg3);border:1px solid var(--border2);border-radius:8px;padding:8px 12px;color:var(--text);font-size:13px;font-family:var(--font-body);outline:none}
+.chat-input:focus{border-color:var(--purple)}
+.ai-suggestion{background:var(--bg3);border:1px solid var(--border);border-radius:10px;padding:10px 12px;margin-bottom:8px;font-size:12px;color:var(--text2);cursor:pointer;transition:all .18s}
+.ai-suggestion:hover{border-color:var(--purple-dim);color:var(--purple2);background:rgba(124,92,252,.08)}
+#s-analytics{padding:24px;overflow-y:auto}
+.bar-chart{display:flex;align-items:flex-end;gap:8px;height:100px;padding:10px 0 0}
+.bar-wrap{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px}
+.bar-col{width:100%;border-radius:5px 5px 0 0;background:linear-gradient(180deg,var(--purple),rgba(124,92,252,.3));min-height:4px;transition:height .6s ease}
+.bar-col.today-col{background:linear-gradient(180deg,var(--green),rgba(34,197,94,.3))}
+.bar-lbl{font-size:10px;color:var(--text3);font-family:var(--font-display)}
+.bar-lbl.today-lbl{color:var(--green);font-weight:700}
+.ai-insight-card{background:var(--bg3);border:1px solid var(--border);border-radius:12px;padding:12px 14px;font-size:12px;color:var(--text2);line-height:1.6}
+.ring-svg-wrap{position:relative;width:90px;height:90px;flex-shrink:0}
+.ring-svg-wrap svg{transform:rotate(-90deg)}
+.ring-center-abs{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.ring-num{font-family:var(--font-display);font-size:22px;font-weight:800;color:var(--text);letter-spacing:-.03em;line-height:1}
+.ring-sub{font-size:10px;color:var(--text3);margin-top:1px}
+
+@media(max-width:900px){
+  .lp-left{display:none}
+  .sidebar{width:52px;padding:12px 4px}
+  .sb-section,.sb-badge{display:none}
+  .sb-item span:not(.sb-icon){display:none}
+  .sb-item{justify-content:center;padding:10px}
+  .grid4{grid-template-columns:1fr 1fr}
+  .two-col,.grid3{grid-template-columns:1fr}
+  .reward-grid{grid-template-columns:repeat(3,1fr)}
+}
+@media(max-width:600px){
+  .lh-title{font-size:28px}
+  .topnav{gap:0}
+  .tn-btn{padding:5px 10px;font-size:11px}
+  .grid4{grid-template-columns:1fr 1fr}
+}
+.logo {
+  display: flex;
+  align-items: center;
+}
+
+.logo img {
+  height: 150px;
+  width: auto;
+  display: block;
+}
+</style>
+</head>
+<body>
+
+<!-- ==================== LOGIN OVERLAY ==================== -->
+<div id="login-overlay">
+  <div class="lp-left">
+    <div class="orb orb1"></div>
+    <div class="orb orb2"></div>
+    <div class="orb orb3"></div>
+
+    <div class="lp-brand">
+      <div class="lp-logo">Gym<span>Verse</span></div>
+      <div class="lp-tagline">Next-gen AI fitness platform</div>
+    </div>
+
+    <div class="lp-hero-text">
+      <div class="lp-badge">
+        <div class="lp-badge-dot"></div>
+        <div class="lp-badge-text"><strong>47,312 athletes</strong> training right now</div>
+      </div>
+      <div class="lp-title">Train smarter.<br><em>Level up faster.</em></div>
+      <p class="lp-desc">AI-powered coaching that adapts to your performance, sleep, and recovery. Every workout earns XP. Every milestone unlocks rewards.</p>
+    </div>
+
+    <div class="lp-stats">
+      <div class="lp-stat-item">
+        <div class="lp-stat-val">2.4M</div>
+        <div class="lp-stat-lbl">WORKOUTS LOGGED</div>
+      </div>
+      <div class="lp-stat-item">
+        <div class="lp-stat-val">94%</div>
+        <div class="lp-stat-lbl">RETENTION RATE</div>
+      </div>
+      <div class="lp-stat-item">
+        <div class="lp-stat-val">4.9★</div>
+        <div class="lp-stat-lbl">APP RATING</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="lp-right">
+    <div class="form-wrap">
+      <div class="form-title">Welcome back</div>
+      <div class="form-sub">Sign in to your GymVerse account</div>
+
+      <div class="demo-hint">
+        <div class="demo-hint-icon">⚡</div>
+        <div class="demo-hint-text"><strong>Demo mode</strong> — credentials are prefilled. Just click Sign in to explore the app.</div>
+      </div>
+
+      <div class="field">
+        <label class="field-label">Email address</label>
+        <div class="field-input-wrap">
+          <input class="field-input" type="email" id="login-email" value="pearl.jain400@gmail.com" autocomplete="off">
+          <!-- <div class="field-suffix">Demo</div> -->
+        </div>
+      </div>
+
+      <div class="field">
+        <label class="field-label">Password</label>
+        <div class="field-input-wrap">
+          <input class="field-input" type="password" id="login-pass" value="gymverse">
+          <!-- <div class="field-suffix">Demo</div> -->
+        </div>
+        <div class="forgot">Forgot password?</div>
+      </div>
+
+      <button class="btn-login" id="login-btn" onclick="doLogin()">
+        <span class="btn-text">Sign in to GymVerse →</span>
+        <div class="btn-spinner"><div class="spinner-ring"></div></div>
+      </button>
+
+      <div class="divider-row">
+        <div class="divider-line"></div>
+        <div class="divider-text">or continue with</div>
+        <div class="divider-line"></div>
+      </div>
+
+      <div class="social-row">
+        <div class="social-btn" onclick="doLogin()">
+          <svg class="social-icon" viewBox="0 0 16 16" fill="none"><rect width="16" height="16" rx="3" fill="#4285F4"/><text x="8" y="12" text-anchor="middle" fill="white" font-size="10" font-weight="bold">G</text></svg>
+          Google
+        </div>
+        <div class="social-btn" onclick="doLogin()">
+          <svg class="social-icon" viewBox="0 0 16 16" fill="none"><rect width="16" height="16" rx="3" fill="#000"/><text x="8" y="12" text-anchor="middle" fill="white" font-size="9" font-weight="bold">󰀄</text></svg>
+          Apple
+        </div>
+      </div>
+
+      <div class="signup-row">Don't have an account? <a onclick="doLogin()">Create one free →</a></div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== LOADING SCREEN ==================== -->
+<div id="loading-screen">
+  <div class="loading-logo">Gym<span>Verse</span></div>
+  <div class="loading-bar-track"><div class="loading-bar-fill" id="loading-bar"></div></div>
+  <div class="loading-msg" id="loading-msg">LOADING YOUR PROFILE...</div>
+</div>
+
+<!-- ==================== APP ROOT ==================== -->
+<div id="app-root">
+
+<div class="toast" id="toast">+280 XP earned! 🔥</div>
+
+<header class="topbar">
+  <!-- <div class="logo">Gym<span>Verse</span></div> -->
+  <div class="logo">
+  <img src="logo.jpg" alt="GymVerse Logo">
+</div>
+  <nav class="topnav">
+    <button class="tn-btn active" onclick="showScreen('dashboard')" id="nb-dashboard">Dashboard</button>
+    <button class="tn-btn" onclick="showScreen('workout')" id="nb-workout">Workouts</button>
+    <button class="tn-btn" onclick="showScreen('gamification')" id="nb-gamification">Rewards</button>
+    <button class="tn-btn" onclick="showScreen('analytics')" id="nb-analytics">Progress</button>
+    <button class="tn-btn" onclick="showScreen('aicoach')" id="nb-aicoach">AI Coach</button>
+    <button class="tn-btn" onclick="showScreen('landing')" id="nb-landing">Landing</button>
+    <button class="tn-btn" onclick="showScreen('onboarding')" id="nb-onboarding">Onboarding</button>
+  </nav>
+  <div class="top-right">
+    <div class="xp-chip" id="top-xp">⚡ 12,340 XP</div>
+    <div class="av-btn" onclick="doLogout()" title="Logout">A</div>
+  </div>
+</header>
+
+<div class="app-layout">
+<aside class="sidebar">
+  <div class="sb-section">Main</div>
+  <div class="sb-item active" onclick="showScreen('dashboard')"><span class="sb-icon">◼</span><span>Dashboard</span></div>
+  <div class="sb-item" onclick="showScreen('workout')"><span class="sb-icon">◆</span><span>Workouts</span></div>
+  <div class="sb-item" onclick="showScreen('aicoach')"><span class="sb-icon">●</span><span>AI Coach</span><span class="sb-badge">New</span></div>
+  <div class="sb-item" onclick="showScreen('gamification')"><span class="sb-icon">★</span><span>Rewards</span></div>
+  <div class="sb-item" onclick="showScreen('analytics')"><span class="sb-icon">▲</span><span>Progress</span></div>
+  <div class="sb-section">Community</div>
+  <div class="sb-item"><span class="sb-icon">▽</span><span>Leaderboard</span></div>
+  <div class="sb-item"><span class="sb-icon">◈</span><span>Challenges</span><span class="sb-badge">3</span></div>
+  <div class="sb-item"><span class="sb-icon">○</span><span>Friends</span></div>
+  <div class="sb-section">Account</div>
+  <div class="sb-item" onclick="showScreen('onboarding')"><span class="sb-icon">◇</span><span>Goals</span></div>
+  <div class="sb-item" onclick="doLogout()"><span class="sb-icon">⊙</span><span>Log out</span></div>
+</aside>
+
+<main class="content">
+
+<!-- DASHBOARD -->
+<section id="s-dashboard" class="screen active pad">
+  <div class="page-hd" style="display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:10px">
+    <div>
+      <div class="page-title">Good morning, Aisha 👋</div>
+      <div class="page-sub">Tuesday, 22 Apr · Leg day · Level 12 — Iron Warrior</div>
+    </div>
+    <div class="tag-row">
+      <span class="badge badge-purple">Level 12</span>
+      <span class="badge badge-amber">🔥 9-day streak</span>
+      <span class="badge badge-green">Top 50</span>
+    </div>
+  </div>
+  <div class="hero-band">
+    <div class="hero-title">Today's quest: Leg power circuit</div>
+    <div class="hero-sub">6 exercises · 38 min · 2,100 cal target · Limited time daily bonus active</div>
+    <div class="hero-actions">
+      <button class="btn btn-primary btn-sm" onclick="showScreen('workout')">Start workout →</button>
+      <span style="font-size:12px;color:var(--text2)">+280 XP on completion</span>
+    </div>
+  </div>
+  <div class="grid4" style="margin-bottom:18px">
+    <div class="metric-card"><div class="metric-val">12,340</div><div class="metric-lbl">Total XP</div><div class="metric-delta delta-up">↑ +280 today</div></div>
+    <div class="metric-card"><div class="metric-val">47</div><div class="metric-lbl">Workouts done</div><div class="metric-delta delta-up">↑ +1 this week</div></div>
+    <div class="metric-card"><div class="metric-val">9</div><div class="metric-lbl">Day streak</div><div class="metric-delta delta-up">↑ Personal best</div></div>
+    <div class="metric-card"><div class="metric-val">#24</div><div class="metric-lbl">Global rank</div><div class="metric-delta delta-up">↑ +6 positions</div></div>
+  </div>
+  <div class="two-col">
+    <div style="display:flex;flex-direction:column;gap:14px">
+      <div class="card card-purple">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+          <span style="font-family:var(--font-display);font-size:13px;font-weight:700;color:var(--text)">XP progress — Level 12 → 13</span>
+          <span class="badge badge-purple">78%</span>
+        </div>
+        <div class="xp-bar"><div class="xp-fill" style="width:78%"></div></div>
+        <div style="font-size:11px;color:var(--text2);margin-top:6px">2,340 / 3,000 XP · 660 XP to unlock Titan armor set</div>
+      </div>
+      <div class="card card-green">
+        <div style="font-family:var(--font-display);font-size:13px;font-weight:700;color:var(--text);margin-bottom:10px">Weekly streak</div>
+        <div class="streak-row">
+          <div class="s-dot s-done">M</div><div class="s-dot s-done">T</div><div class="s-dot s-done">W</div>
+          <div class="s-dot s-today">T</div><div class="s-dot s-miss">F</div><div class="s-dot s-miss">S</div><div class="s-dot s-miss">S</div>
+        </div>
+        <div style="font-size:11px;color:var(--text2);margin-top:10px">4 of 7 days active · Finish 3 more to earn the Iron Week badge</div>
+      </div>
+      <div class="card" style="background:var(--bg3)">
+        <div style="font-family:var(--font-display);font-size:13px;font-weight:700;color:var(--text);margin-bottom:10px">Active challenges</div>
+        <div class="row-item"><span class="badge badge-purple" style="flex-shrink:0">Daily</span><span style="flex:1;font-size:12px;color:var(--text2)">Complete 3 workouts this week</span><span class="badge badge-green">2/3</span></div>
+        <div class="row-item"><span class="badge badge-amber" style="flex-shrink:0">Weekly</span><span style="flex:1;font-size:12px;color:var(--text2)">Run 10 km total</span><span class="badge badge-blue">6.2/10</span></div>
+        <div class="row-item"><span class="badge badge-cyan" style="flex-shrink:0">Guild</span><span style="flex:1;font-size:12px;color:var(--text2)">Team XP goal: 50,000</span><span class="badge badge-amber">41k</span></div>
+      </div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:14px">
+      <div class="card card-amber">
+        <div style="display:flex;align-items:flex-start;gap:12px">
+          <div style="font-size:28px;flex-shrink:0">🤖</div>
+          <div>
+            <div style="font-family:var(--font-display);font-size:13px;font-weight:700;color:var(--text);margin-bottom:4px">Coach Nova says</div>
+            <div style="font-size:12px;color:var(--text2);line-height:1.6">Add Romanian deadlifts today — your hamstrings are 23% undertrained vs your quad volume. Also, sleep was 6.2h — I've reduced today's intensity by 10%.</div>
+          </div>
+        </div>
+        <button class="btn btn-primary btn-sm btn-full" style="margin-top:12px" onclick="showScreen('aicoach')">Chat with Coach Nova →</button>
+      </div>
+      <div class="card" style="background:var(--bg3)">
+        <div style="font-family:var(--font-display);font-size:13px;font-weight:700;color:var(--text);margin-bottom:10px">Recommended next</div>
+        <div class="row-item">
+          <div style="width:34px;height:34px;border-radius:10px;background:rgba(124,92,252,.15);display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0">🏋️</div>
+          <div style="flex:1"><div style="font-size:12px;font-weight:500;color:var(--text)">Upper body power</div><div style="font-size:11px;color:var(--text3)">Tomorrow · +260 XP</div></div>
+          <span class="badge badge-purple">AI pick</span>
+        </div>
+        <div class="row-item">
+          <div style="width:34px;height:34px;border-radius:10px;background:rgba(34,197,94,.1);display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0">🧘</div>
+          <div style="flex:1"><div style="font-size:12px;font-weight:500;color:var(--text)">Recovery yoga</div><div style="font-size:11px;color:var(--text3)">Thursday · +120 XP</div></div>
+          <span class="badge badge-green">Rest day</span>
+        </div>
+      </div>
+      <div class="card card-blue">
+        <div style="font-family:var(--font-display);font-size:13px;font-weight:700;color:var(--text);margin-bottom:6px">Your avatar rank</div>
+        <div style="display:flex;align-items:center;gap:12px">
+          <div style="width:52px;height:52px;border-radius:50%;background:linear-gradient(135deg,var(--purple-dim),rgba(34,211,238,.2));border:2px solid var(--purple-dim);display:flex;align-items:center;justify-content:center;font-size:26px;flex-shrink:0">⚔️</div>
+          <div>
+            <div style="font-family:var(--font-display);font-size:14px;font-weight:700;color:var(--text)">Iron Warrior</div>
+            <div style="font-size:11px;color:var(--text2);margin-top:2px">Level 13 unlocks Titan armor set</div>
+            <div class="xp-bar" style="width:120px;margin-top:5px"><div class="xp-fill" style="width:78%"></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- LANDING -->
+<section id="s-landing" class="screen">
+  <div class="landing-hero">
+    <div class="lh-tag">Next-gen fitness platform</div>
+    <h1 class="lh-title">Train. Level up.<br><span>Dominate.</span></h1>
+    <p class="lh-sub">AI coaching + gamification that turns every workout into an adventure. Earn XP, unlock rewards, and crush your goals.</p>
+    <div class="lh-cta">
+      <button class="btn btn-primary" onclick="showScreen('onboarding')">Start for free →</button>
+      <button class="btn btn-secondary">Watch demo</button>
+    </div>
+  </div>
+  <div class="lh-stats">
+    <div class="lh-stat"><div class="lh-stat-val">50K+</div><div class="lh-stat-lbl">Active athletes</div></div>
+    <div class="lh-stat"><div class="lh-stat-val">2.4M</div><div class="lh-stat-lbl">Workouts logged</div></div>
+    <div class="lh-stat"><div class="lh-stat-val">94%</div><div class="lh-stat-lbl">Retention rate</div></div>
+    <div class="lh-stat"><div class="lh-stat-val">4.9★</div><div class="lh-stat-lbl">App store rating</div></div>
+  </div>
+  <div class="landing-features">
+    <div class="lf-title">Everything you need to stay consistent</div>
+    <div class="grid3">
+      <div class="feat-card"><div class="feat-icon fi-purple">🤖</div><div class="feat-title">AI-powered coaching</div><div class="feat-desc">Coach Nova adapts your plan every session based on performance, recovery, and your goals.</div></div>
+      <div class="feat-card"><div class="feat-icon fi-green">⚡</div><div class="feat-title">Gamified XP system</div><div class="feat-desc">Earn XP for every workout, streak, and challenge. Level up your avatar, unlock gear, and climb the global leaderboard.</div></div>
+      <div class="feat-card"><div class="feat-icon fi-cyan">📈</div><div class="feat-title">Smart analytics</div><div class="feat-desc">Visual progress charts, goal milestones, and AI insights that translate your data into actionable coaching cues.</div></div>
+    </div>
+  </div>
+  <div class="landing-bottom">
+    <div style="background:linear-gradient(135deg,var(--purple-dim),rgba(59,130,246,.15));border:1px solid var(--purple-dim);border-radius:16px;padding:32px;text-align:center">
+      <div style="font-family:var(--font-display);font-size:22px;font-weight:800;color:var(--text);margin-bottom:8px;letter-spacing:-.02em">Ready to level up your fitness?</div>
+      <div style="font-size:13px;color:var(--text2);margin-bottom:20px">Join 50,000+ athletes who train smarter with GymVerse</div>
+      <button class="btn btn-primary" onclick="showScreen('onboarding')">Create free account →</button>
+    </div>
+  </div>
+</section>
+
+<!-- ONBOARDING -->
+<section id="s-onboarding" class="screen">
+  <div style="padding:32px">
+    <div class="progress-steps">
+      <div class="prog-step done"></div><div class="prog-step active"></div><div class="prog-step todo"></div>
+      <span class="prog-label">Step 2 of 3</span>
+    </div>
+    <div class="onboard-inner">
+      <div class="onboard-title">What's your fitness goal?</div>
+      <div class="onboard-sub">Coach Nova will build a fully personalized plan around this. You can change it anytime.</div>
+      <div id="goal-cards">
+        <div class="goal-card sel" onclick="selectGoal(this,'muscle')"><div class="goal-icon" style="background:rgba(124,92,252,.15)">💪</div><div><div class="goal-title">Build muscle</div><div class="goal-desc">Hypertrophy-focused resistance training with progressive overload</div></div><div class="goal-check">✓</div></div>
+        <div class="goal-card" onclick="selectGoal(this,'weight')"><div class="goal-icon" style="background:rgba(34,197,94,.1)">🏃</div><div><div class="goal-title">Lose weight</div><div class="goal-desc">Calorie deficit + cardio blend with macro tracking</div></div><div class="goal-check"></div></div>
+        <div class="goal-card" onclick="selectGoal(this,'endurance')"><div class="goal-icon" style="background:rgba(59,130,246,.1)">⚡</div><div><div class="goal-title">Improve endurance</div><div class="goal-desc">Cardio-focused with VO2 max improvement protocols</div></div><div class="goal-check"></div></div>
+        <div class="goal-card" onclick="selectGoal(this,'wellness')"><div class="goal-icon" style="background:rgba(34,211,238,.1)">🧘</div><div><div class="goal-title">Flexibility &amp; wellness</div><div class="goal-desc">Mobility, yoga, and recovery-focused movement</div></div><div class="goal-check"></div></div>
+      </div>
+      <div style="margin-top:24px">
+        <button class="btn btn-primary btn-full" onclick="onboardNext()">Generate my AI plan →</button>
+        <div style="font-size:11px;color:var(--text3);text-align:center;margin-top:10px">Coach Nova will create your personalized plan in seconds</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- WORKOUT -->
+<section id="s-workout" class="screen">
+  <div id="s-workout-inner" style="padding:24px;overflow-y:auto">
+    <div class="page-hd" style="display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:10px">
+      <div><div class="page-title">Leg power circuit</div><div class="page-sub" id="workout-prog-sub">Exercise 2 of 6 · 22 min remaining</div></div>
+      <span class="badge badge-purple" id="workout-xp-badge">+280 XP</span>
+    </div>
+    <div class="xp-bar" style="margin-bottom:20px"><div class="xp-fill" id="workout-prog-bar" style="width:17%"></div></div>
+    <div class="active-ex-card">
+      <div class="aec-label">Now performing</div>
+      <div class="aec-name">Barbell squat</div>
+      <div class="aec-meta">Set 2 of 4 · 8 reps · 80 kg</div>
+      <div class="timer" id="workout-timer">0:00</div>
+      <div class="timer-lbl">Rest timer</div>
+      <div class="aec-btns">
+        <button class="btn btn-primary btn-sm" id="complete-btn" onclick="completeSet()">Complete set</button>
+        <button class="btn btn-secondary btn-sm">Skip exercise</button>
+      </div>
+    </div>
+    <div class="two-col">
+      <div>
+        <div class="card" style="margin-bottom:0">
+          <div style="font-family:var(--font-display);font-size:13px;font-weight:700;color:var(--text);margin-bottom:12px">All exercises</div>
+          <div class="ex-row"><div class="ex-num done-num" id="en1">✓</div><div style="flex:1"><div style="font-size:12px;font-weight:500;color:var(--text)">Warm-up jog</div><div style="font-size:11px;color:var(--text3)">5 min · completed</div></div><div class="check-circle checked" id="cc1">✓</div></div>
+          <div class="ex-row active-row"><div class="ex-num active-num">2</div><div style="flex:1"><div style="font-size:12px;font-weight:500;color:var(--text)">Barbell squat</div><div style="font-size:11px;color:var(--text3)">4 × 8 reps · 80 kg</div></div><div class="check-circle" id="cc2" onclick="checkExercise(2)"></div></div>
+          <div class="ex-row"><div class="ex-num" id="en3">3</div><div style="flex:1"><div style="font-size:12px;font-weight:500;color:var(--text)">Romanian deadlift</div><div style="font-size:11px;color:var(--text3)">3 × 10 reps · 60 kg</div></div><div class="check-circle" id="cc3" onclick="checkExercise(3)"></div></div>
+          <div class="ex-row"><div class="ex-num" id="en4">4</div><div style="flex:1"><div style="font-size:12px;font-weight:500;color:var(--text)">Leg press</div><div style="font-size:11px;color:var(--text3)">3 × 12 reps · 140 kg</div></div><div class="check-circle" id="cc4" onclick="checkExercise(4)"></div></div>
+          <div class="ex-row"><div class="ex-num" id="en5">5</div><div style="flex:1"><div style="font-size:12px;font-weight:500;color:var(--text)">Calf raises</div><div style="font-size:11px;color:var(--text3)">4 × 15 reps · bodyweight</div></div><div class="check-circle" id="cc5" onclick="checkExercise(5)"></div></div>
+          <div class="ex-row"><div class="ex-num" id="en6">6</div><div style="flex:1"><div style="font-size:12px;font-weight:500;color:var(--text)">Cool-down stretch</div><div style="font-size:11px;color:var(--text3)">5 min · flexibility</div></div><div class="check-circle" id="cc6" onclick="checkExercise(6)"></div></div>
+        </div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:14px">
+        <div class="card card-amber">
+          <div style="font-family:var(--font-display);font-size:13px;font-weight:700;color:var(--text);margin-bottom:10px">Session stats</div>
+          <div class="grid2" style="gap:8px">
+            <div class="metric-card"><div class="metric-val" id="sets-done-val">1</div><div class="metric-lbl">Sets done</div></div>
+            <div class="metric-card"><div class="metric-val" id="xp-live-val">45</div><div class="metric-lbl">XP earned</div></div>
+          </div>
+        </div>
+        <div class="card card-purple">
+          <div style="font-family:var(--font-display);font-size:13px;font-weight:700;color:var(--text);margin-bottom:8px">🤖 Coach tip</div>
+          <div style="font-size:12px;color:var(--text2);line-height:1.6">Keep your back neutral on squats. Your depth improved 15% last session — maintain that today.</div>
+          <button class="btn btn-secondary btn-sm btn-full" style="margin-top:10px" onclick="showScreen('aicoach')">Ask Coach Nova →</button>
+        </div>
+        <div class="card" style="background:var(--bg3)">
+          <div style="font-family:var(--font-display);font-size:13px;font-weight:700;color:var(--text);margin-bottom:8px">Exercise progress</div>
+          <div style="display:flex;gap:6px">
+            <div style="text-align:center;flex:1"><div style="font-family:var(--font-display);font-size:18px;font-weight:700;color:var(--purple2)" id="ex-progress-val">1/6</div><div style="font-size:10px;color:var(--text3)">Done</div></div>
+            <div style="text-align:center;flex:1"><div style="font-family:var(--font-display);font-size:18px;font-weight:700;color:var(--amber)" id="sets-progress-val">1</div><div style="font-size:10px;color:var(--text3)">Sets</div></div>
+            <div style="text-align:center;flex:1"><div style="font-family:var(--font-display);font-size:18px;font-weight:700;color:var(--green)" id="cal-val">180</div><div style="font-size:10px;color:var(--text3)">Cal</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- GAMIFICATION -->
+<section id="s-gamification" class="screen">
+  <div style="padding:24px;overflow-y:auto">
+    <div class="page-hd"><div class="page-title">Rewards &amp; progression</div><div class="page-sub">Your complete gamification hub — XP, badges, leaderboard, avatar store</div></div>
+    <div class="two-col" style="margin-bottom:16px">
+      <div class="card card-purple">
+        <div style="font-family:var(--font-display);font-size:13px;font-weight:700;color:var(--text);margin-bottom:14px">Level progression</div>
+        <div class="level-ring-wrap">
+          <div class="ring-svg-wrap">
+            <svg width="90" height="90" viewBox="0 0 90 90"><circle cx="45" cy="45" r="36" fill="none" stroke="#1e1e2e" stroke-width="9"/><circle cx="45" cy="45" r="36" fill="none" stroke="#7c5cfc" stroke-width="9" stroke-dasharray="180 46" stroke-linecap="round"/></svg>
+            <div class="ring-center-abs"><div class="ring-num">12</div><div class="ring-sub">Level</div></div>
+          </div>
+          <div class="ring-info">
+            <div class="ring-level">Iron Warrior</div>
+            <div class="ring-title">Next: Steel Guardian (Lv 13)</div>
+            <div class="xp-bar" style="width:160px"><div class="xp-fill" style="width:78%"></div></div>
+            <div style="font-size:11px;color:var(--text3);margin-top:4px">2,340 / 3,000 XP · 660 remaining</div>
+            <div class="tag-row" style="margin-top:8px"><span class="badge badge-purple">+660 XP needed</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="card" style="background:var(--bg3)">
+        <div style="font-family:var(--font-display);font-size:13px;font-weight:700;color:var(--text);margin-bottom:12px">Global leaderboard</div>
+        <div class="lb-row"><div class="lb-rank gold">1</div><div class="lb-av">M</div><div style="flex:1;font-size:12px;color:var(--text)">Marcus K.</div><span class="badge badge-amber">8,420 XP</span></div>
+        <div class="lb-row"><div class="lb-rank silver">2</div><div class="lb-av" style="background:linear-gradient(135deg,var(--blue),#22d3ee)">P</div><div style="flex:1;font-size:12px;color:var(--text)">Priya M.</div><span class="badge badge-blue">7,910 XP</span></div>
+        <div class="lb-row"><div class="lb-rank silver">3</div><div class="lb-av" style="background:linear-gradient(135deg,#16a34a,#22c55e)">J</div><div style="flex:1;font-size:12px;color:var(--text)">Jake R.</div><span class="badge badge-cyan">7,200 XP</span></div>
+        <div class="divider" style="margin:8px 0"></div>
+        <div class="lb-row me-row"><div class="lb-rank me-rank">24</div><div class="lb-av">A</div><div style="flex:1;font-size:12px;font-weight:600;color:var(--text)">You (Aisha)</div><span class="badge badge-purple">2,340 XP</span></div>
+      </div>
+    </div>
+    <div class="card" style="margin-bottom:16px">
+      <div style="font-family:var(--font-display);font-size:13px;font-weight:700;color:var(--text);margin-bottom:14px">Achievement badges</div>
+      <div class="reward-grid">
+        <div class="reward-item"><div class="reward-icon-wrap ri-unlocked">🥇</div><div class="reward-lbl">First blood</div></div>
+        <div class="reward-item"><div class="reward-icon-wrap ri-unlocked">🔥</div><div class="reward-lbl">7-day streak</div></div>
+        <div class="reward-item"><div class="reward-icon-wrap ri-unlocked">💪</div><div class="reward-lbl">Bench 60 kg</div></div>
+        <div class="reward-item"><div class="reward-icon-wrap ri-unlocked">⚡</div><div class="reward-lbl">Cardio king</div></div>
+        <div class="reward-item locked"><div class="reward-icon-wrap ri-locked">🦅</div><div class="reward-lbl">30-day streak</div></div>
+        <div class="reward-item locked"><div class="reward-icon-wrap ri-locked">👑</div><div class="reward-lbl">Rank #1</div></div>
+      </div>
+    </div>
+    <div class="grid3">
+      <div class="card card-purple"><div style="font-family:var(--font-display);font-size:13px;font-weight:700;color:var(--text);margin-bottom:6px">Daily quest</div><div style="font-size:12px;color:var(--text2);margin-bottom:8px">Complete today's leg workout</div><div class="xp-bar"><div class="xp-fill" style="width:30%"></div></div><div style="font-size:11px;color:var(--text3);margin-top:5px">+280 XP on completion</div><button class="btn btn-primary btn-sm btn-full" style="margin-top:10px" onclick="showScreen('workout')">Start now →</button></div>
+      <div class="card card-amber"><div style="font-family:var(--font-display);font-size:13px;font-weight:700;color:var(--text);margin-bottom:6px">Weekly challenge</div><div style="font-size:12px;color:var(--text2);margin-bottom:8px">Run 10 km total this week</div><div class="xp-bar"><div class="xp-fill-green" style="width:62%"></div></div><div style="font-size:11px;color:var(--text3);margin-top:5px">6.2 / 10 km complete</div><div class="metric-val" style="font-size:18px;margin-top:8px;color:var(--amber)">+500 XP</div></div>
+      <div class="card card-green"><div style="font-family:var(--font-display);font-size:13px;font-weight:700;color:var(--text);margin-bottom:6px">Avatar store</div><div style="font-size:12px;color:var(--text2);margin-bottom:8px">3 new items unlock at Level 13</div><div style="display:flex;gap:6px;margin-bottom:8px"><div style="width:36px;height:36px;border-radius:10px;background:rgba(245,158,11,.12);border:1px solid var(--amber-dim);display:flex;align-items:center;justify-content:center;font-size:18px;opacity:.45">🛡️</div><div style="width:36px;height:36px;border-radius:10px;background:rgba(245,158,11,.12);border:1px solid var(--amber-dim);display:flex;align-items:center;justify-content:center;font-size:18px;opacity:.45">⚔️</div><div style="width:36px;height:36px;border-radius:10px;background:rgba(245,158,11,.12);border:1px solid var(--amber-dim);display:flex;align-items:center;justify-content:center;font-size:18px;opacity:.45">🪖</div></div><button class="btn btn-secondary btn-sm btn-full">Preview gear</button></div>
+    </div>
+  </div>
+</section>
+
+<!-- AI COACH -->
+<section id="s-aicoach" class="screen">
+  <div style="padding:24px">
+    <div class="coach-header">
+      <div class="coach-av">🤖</div>
+      <div>
+        <div style="font-family:var(--font-display);font-size:18px;font-weight:700;color:var(--text);letter-spacing:-.02em">Coach Nova</div>
+        <div class="coach-online"><div class="coach-dot"></div>Online · Analyzing your training data</div>
+      </div>
+    </div>
+    <div class="two-col">
+      <div>
+        <div class="chat-box">
+          <div class="chat-scroll chat-area" id="chat-area">
+            <div class="bubble bubble-ai">Hey Aisha! I've analyzed your last 7 sessions. Your squat depth improved 15% — great work. I also noticed you slept 6.2h — I've reduced today's intensity slightly. Ready to crush it?</div>
+            <div class="bubble bubble-user">Yes, but my knees feel a bit sore today</div>
+            <div class="bubble bubble-ai">Got it. I'll swap leg press for box step-ups — much gentler on the knee joint while still targeting quads. Load reduced 10% on squats too. You'll still earn 260 XP. Sound good?</div>
+            <div class="bubble bubble-user">Perfect, let's do it!</div>
+            <div class="bubble bubble-ai">Generating your adapted plan now... Your modified session is ready. Check the Workouts tab. Remember: 80% effort is better than 0% due to injury. Let's go! 💪</div>
+          </div>
+          <div class="chat-input-row">
+            <input class="chat-input" id="chat-input" placeholder="Ask Coach Nova anything..." onkeypress="handleChat(event)">
+            <button class="btn btn-primary btn-sm" onclick="sendChat()">Send</button>
+          </div>
+        </div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:12px">
+        <div class="card card-purple">
+          <div style="font-family:var(--font-display);font-size:13px;font-weight:700;color:var(--text);margin-bottom:10px">Quick prompts</div>
+          <div class="ai-suggestion" onclick="injectPrompt('How should I eat post-workout?')">How should I eat post-workout?</div>
+          <div class="ai-suggestion" onclick="injectPrompt('Am I overtraining this week?')">Am I overtraining this week?</div>
+          <div class="ai-suggestion" onclick="injectPrompt('Show me my progressive overload curve')">Show me my progressive overload curve</div>
+          <div class="ai-suggestion" onclick="injectPrompt('Suggest a recovery day plan')">Suggest a recovery day plan</div>
+        </div>
+        <div class="card card-green">
+          <div style="font-family:var(--font-display);font-size:13px;font-weight:700;color:var(--text);margin-bottom:10px">Today's AI insights</div>
+          <div class="row-item"><span class="badge badge-green" style="flex-shrink:0">Strength</span><span style="font-size:12px;color:var(--text2)">+12% improvement this week</span></div>
+          <div class="row-item"><span class="badge badge-amber" style="flex-shrink:0">Recovery</span><span style="font-size:12px;color:var(--text2)">Rest day recommended Friday</span></div>
+          <div class="row-item"><span class="badge badge-purple" style="flex-shrink:0">Goal</span><span style="font-size:12px;color:var(--text2)">On track to hit Level 13 in 4 days</span></div>
+          <div class="row-item"><span class="badge badge-blue" style="flex-shrink:0">Nutrition</span><span style="font-size:12px;color:var(--text2)">Increase protein by 20g today</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ANALYTICS -->
+<section id="s-analytics" class="screen">
+  <div style="padding:24px;overflow-y:auto">
+    <div class="page-hd" style="display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:10px">
+      <div><div class="page-title">Progress &amp; analytics</div><div class="page-sub">Last 7 days · Synced 2 min ago</div></div>
+      <div class="tag-row"><button class="btn btn-primary btn-sm">Week</button><button class="btn btn-secondary btn-sm">Month</button><button class="btn btn-secondary btn-sm">All time</button></div>
+    </div>
+    <div class="grid4" style="margin-bottom:18px">
+      <div class="metric-card"><div class="metric-val">1,840</div><div class="metric-lbl">XP this week</div><div class="metric-delta delta-up">↑ +18% vs last week</div></div>
+      <div class="metric-card"><div class="metric-val">5</div><div class="metric-lbl">Workouts done</div><div class="metric-delta delta-up">↑ +1 vs target</div></div>
+      <div class="metric-card"><div class="metric-val">182 min</div><div class="metric-lbl">Active time</div><div class="metric-delta delta-up">↑ +22 min</div></div>
+      <div class="metric-card"><div class="metric-val">2,100</div><div class="metric-lbl">Cal burned</div><div class="metric-delta delta-up">↑ +5%</div></div>
+    </div>
+    <div class="two-col" style="margin-bottom:16px">
+      <div class="card card-purple">
+        <div style="font-family:var(--font-display);font-size:13px;font-weight:700;color:var(--text);margin-bottom:4px">Daily XP earned</div>
+        <div style="font-size:11px;color:var(--text3);margin-bottom:4px">This week</div>
+        <div class="bar-chart">
+          <div class="bar-wrap"><div class="bar-col" style="height:55%"></div><div class="bar-lbl">Mon</div></div>
+          <div class="bar-wrap"><div class="bar-col" style="height:70%"></div><div class="bar-lbl">Tue</div></div>
+          <div class="bar-wrap"><div class="bar-col" style="height:40%"></div><div class="bar-lbl">Wed</div></div>
+          <div class="bar-wrap"><div class="bar-col" style="height:85%"></div><div class="bar-lbl">Thu</div></div>
+          <div class="bar-wrap"><div class="bar-col" style="height:60%"></div><div class="bar-lbl">Fri</div></div>
+          <div class="bar-wrap"><div class="bar-col today-col" style="height:95%"></div><div class="bar-lbl today-lbl">Sat</div></div>
+          <div class="bar-wrap"><div class="bar-col" style="height:20%;opacity:.25"></div><div class="bar-lbl">Sun</div></div>
+        </div>
+      </div>
+      <div class="card card-green">
+        <div style="font-family:var(--font-display);font-size:13px;font-weight:700;color:var(--text);margin-bottom:12px">Goal milestones</div>
+        <div style="margin-bottom:12px"><div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:5px"><span style="color:var(--text)">Bench press target</span><span style="color:var(--text3)">60 / 80 kg</span></div><div class="xp-bar"><div class="xp-fill" style="width:75%"></div></div></div>
+        <div style="margin-bottom:12px"><div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:5px"><span style="color:var(--text)">Weight goal</span><span style="color:var(--text3)">-4 / -8 kg</span></div><div class="xp-bar"><div class="xp-fill-green" style="width:50%"></div></div></div>
+        <div><div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:5px"><span style="color:var(--text)">Squat PR</span><span style="color:var(--text3)">95 / 120 kg</span></div><div class="xp-bar"><div class="xp-fill-amber" style="width:79%"></div></div></div>
+      </div>
+    </div>
+    <div class="card" style="background:var(--bg3)">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px"><div style="font-family:var(--font-display);font-size:13px;font-weight:700;color:var(--text)">AI-generated insights</div><span class="badge badge-purple">Updated today</span></div>
+      <div class="grid3">
+        <div class="ai-insight-card">Your squat volume increased 22% this month. Consider a deload week in 2 sessions to prevent overtraining and maximize recovery.</div>
+        <div class="ai-insight-card">Cardio sessions average 18% shorter than your target. Adding 5 min per session would put you on track for your endurance goal.</div>
+        <div class="ai-insight-card">At your current XP rate, you'll hit Level 13 in 4 days and unlock the Titan armor set in the avatar store. Keep the streak alive!</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+</main>
+</div>
+</div><!-- end app-root -->
+
+<script>
+// =================== LOGIN ===================
+var loadingMsgs = ['LOADING YOUR PROFILE...','SYNCING WORKOUT DATA...','CALIBRATING COACH NOVA...','ALMOST READY...'];
+
+function doLogin() {
+  var btn = document.getElementById('login-btn');
+  btn.classList.add('loading');
+
+  // Fade out login overlay
+  setTimeout(function () {
+    document.getElementById('login-overlay').classList.add('fade-out');
+
+    // Show loading screen
+    var ls = document.getElementById('loading-screen');
+    ls.classList.add('show');
+
+    var bar = document.getElementById('loading-bar');
+    var msgEl = document.getElementById('loading-msg');
+
+    var pct = 0;
+    var msgIdx = 0;
+
+    var interval = setInterval(function () {
+      pct += Math.random() * 18 + 8;
+      if (pct > 100) pct = 100;
+
+      bar.style.width = pct + '%';
+
+      msgIdx = Math.min(Math.floor(pct / 26), loadingMsgs.length - 1);
+      msgEl.textContent = loadingMsgs[msgIdx];
+
+      // ✅ FIXED BLOCK
+      if (pct >= 100) {
+        clearInterval(interval);
+
+        setTimeout(function () {
+          ls.classList.add('hide');
+
+          // Remove login overlay
+          document.getElementById('login-overlay').style.display = 'none';
+
+          // Show app
+          var app = document.getElementById('app-root');
+          app.classList.add('visible');
+
+          // ✅ IMPORTANT FLOW FIX
+          showScreen('landing');
+
+          // Welcome message
+          setTimeout(function () {
+            showToast('Welcome back, Aisha! 🔥 9-day streak active');
+          }, 600);
+
+        }, 400);
+      }
+
+    }, 120);
+
+  }, 600);
+}
+
+function doLogout() {
+  var app = document.getElementById('app-root');
+  app.style.opacity = '0';
+  app.style.transition = 'opacity .4s ease';
+  setTimeout(function() {
+    app.classList.remove('visible');
+    app.style.opacity = '';
+    app.style.transition = '';
+    var overlay = document.getElementById('login-overlay');
+    overlay.style.display = 'flex';
+    overlay.classList.remove('fade-out');
+    document.getElementById('login-btn').classList.remove('loading');
+    document.getElementById('loading-screen').classList.remove('show','hide');
+    document.getElementById('loading-bar').style.width = '0%';
+  }, 400);
+}
+
+// Allow Enter key on password field
+document.getElementById('login-pass').addEventListener('keypress', function(e) {
+  if(e.key === 'Enter') doLogin();
+});
+document.getElementById('login-email').addEventListener('keypress', function(e) {
+  if(e.key === 'Enter') doLogin();
+});
+
+// =================== APP NAVIGATION ===================
+var screens = ['dashboard','workout','gamification','analytics','aicoach','landing','onboarding'];
+function showScreen(id) {
+  screens.forEach(function(s) {
+    var el = document.getElementById('s-'+s);
+
+    var nb = document.getElementById('nb-'+s);
+    var sb = document.querySelector('.sb-item[onclick*="\''+s+'\'"]');
+    if(el) el.classList.remove('active');
+    if(nb) nb.classList.remove('active');
+    if(sb) sb.classList.remove('active');
+  });
+  var target = document.getElementById('s-'+id);
+  var nb = document.getElementById('nb-'+id);
+  var sb = document.querySelector('.sb-item[onclick*="\''+id+'\'"]');
+  if(target) target.classList.add('active');
+  if(nb) nb.classList.add('active');
+  if(sb) sb.classList.add('active');
+}
+
+// =================== TOAST ===================
+function showToast(msg) {
+  var t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(function() { t.classList.remove('show'); }, 2800);
+}
+
+// =================== TIMER ===================
+var timerSec = 0;
+setInterval(function() {
+  timerSec++;
+  if(timerSec >= 60) timerSec = 0;
+  var el = document.getElementById('workout-timer');
+  if(el) el.textContent = '0:' + String(timerSec).padStart(2,'0');
+}, 1000);
+
+// =================== WORKOUT ===================
+var setCount=1, xpTotal=45, exDone=1, calBurn=180;
+function completeSet() {
+  setCount++; xpTotal+=45; calBurn+=40;
+  var sd=document.getElementById('sets-done-val'),xl=document.getElementById('xp-live-val'),cv=document.getElementById('cal-val'),sp=document.getElementById('sets-progress-val');
+  if(sd) sd.textContent=setCount; if(xl) xl.textContent=xpTotal; if(cv) cv.textContent=calBurn; if(sp) sp.textContent=setCount;
+  showToast('+45 XP earned!');
+  var btn=document.getElementById('complete-btn');
+  if(btn){btn.textContent='Set '+setCount+' complete!';btn.disabled=true;setTimeout(function(){btn.textContent='Complete set';btn.disabled=false;},1500);}
+}
+function checkExercise(n) {
+  var cc=document.getElementById('cc'+n),en=document.getElementById('en'+n);
+  if(!cc||cc.classList.contains('checked')) return;
+  cc.classList.add('checked'); cc.textContent='✓';
+  if(en){en.className='ex-num done-num';en.textContent='✓';}
+  exDone++; xpTotal+=60; calBurn+=80;
+  var xl=document.getElementById('xp-live-val'),cv=document.getElementById('cal-val'),ep=document.getElementById('ex-progress-val');
+  if(xl) xl.textContent=xpTotal; if(cv) cv.textContent=calBurn; if(ep) ep.textContent=exDone+'/6';
+  var bar=document.getElementById('workout-prog-bar');
+  if(bar) bar.style.width=Math.round((exDone/6)*100)+'%';
+  var sub=document.getElementById('workout-prog-sub');
+  if(sub) sub.textContent='Exercise '+exDone+' of 6 · '+(22-exDone*3)+' min remaining';
+  showToast('+60 XP earned! 💪');
+}
+
+// =================== ONBOARDING ===================
+function selectGoal(el) {
+  document.querySelectorAll('.goal-card').forEach(function(c){c.classList.remove('sel');var chk=c.querySelector('.goal-check');if(chk){chk.textContent='';chk.style.background='';chk.style.borderColor='';chk.style.color='';}});
+  el.classList.add('sel');
+  var chk=el.querySelector('.goal-check'); 
+  if(chk) chk.textContent='✓';
+}
+function onboardNext() {
+  var btn=document.querySelector('#s-onboarding .btn-primary');
+  if(btn){btn.textContent='Generating your AI plan...';btn.disabled=true;}
+  setTimeout(function(){showScreen('dashboard');showToast('AI plan generated! Welcome to GymVerse 🚀');if(btn){btn.textContent='Generate my AI plan →';btn.disabled=false;}},1400);
+}
+
+// =================== AI CHAT ===================
+var chatReplies={
+  'how should i eat post-workout?':'Great question! Within 30 min post-workout, aim for 30g protein + fast carbs (banana, white rice). This optimizes muscle protein synthesis. Your current macro target: 160g protein/day based on your muscle-building goal.',
+  'am i overtraining this week?':'Based on your last 5 sessions, your weekly volume is 8% above your recovery threshold. I recommend dropping tomorrow\'s session to 45 min and prioritizing 8h sleep tonight.',
+  'show me my progressive overload curve':'Your squat 1RM has gone from 80kg → 95kg over 6 weeks (18.75% improvement). Bench press up 12%. Both are ahead of target trajectory. At this pace, you\'ll hit your 120kg squat goal in ~8 weeks.',
+  'suggest a recovery day plan':'Perfect recovery day: 20 min foam rolling, 30 min light yoga (hip flexors + hamstrings priority), 15 min contrast shower. No resistance training. Eat at maintenance calories. Sleep 8h minimum.'
+};
+function injectPrompt(text) { var inp=document.getElementById('chat-input'); if(inp){inp.value=text;inp.focus();} }
+function handleChat(e) { if(e.key==='Enter') sendChat(); }
+function sendChat() {
+  var inp=document.getElementById('chat-input'), val=inp.value.trim();
+  if(!val) return;
+  var area=document.getElementById('chat-area');
+  var ub=document.createElement('div'); ub.className='bubble bubble-user'; ub.textContent=val; area.appendChild(ub);
+  inp.value=''; area.scrollTop=area.scrollHeight;
+  var typing=document.createElement('div'); typing.className='bubble bubble-ai'; typing.textContent='Nova is typing...'; typing.style.opacity='.5'; area.appendChild(typing);
+  area.scrollTop=area.scrollHeight;
+  setTimeout(function(){
+    var reply=chatReplies[val.toLowerCase()]||'Analyzing your training data... Based on your recent performance metrics, I\'d recommend adjusting your plan. Want me to be specific about nutrition, recovery, or programming?';
+    typing.textContent=reply; typing.style.opacity='1'; area.scrollTop=area.scrollHeight;
+  },1100);
+}
+function doLogin(){
+  const btn = document.getElementById("login-btn");
+  btn.classList.add("loading");
+
+  // Step 1: show loading
+  setTimeout(()=>{
+    document.getElementById("login-overlay").classList.add("fade-out");
+    document.getElementById("loading-screen").classList.add("show");
+
+    startLoading();
+  },800);
+}
+
+function startLoading(){
+  let bar = document.getElementById("loading-bar");
+  let progress = 0;
+
+  let interval = setInterval(()=>{
+    progress += 2;
+    bar.style.width = progress + "%";
+
+    if(progress >= 100){
+      clearInterval(interval);
+
+      // hide loading
+      document.getElementById("loading-screen").classList.remove("show");
+
+      // show app
+      document.getElementById("app-root").classList.add("visible");
+    }
+  },30);
+}
+</script>
+</body>
+</html>
